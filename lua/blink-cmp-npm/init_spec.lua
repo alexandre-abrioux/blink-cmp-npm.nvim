@@ -95,6 +95,22 @@ describe("get_completions", function()
     local labels = vim.tbl_map(function(item)
       return item.label
     end, results[1].items)
-    assert.same({ "1.0.0" }, labels)
+    table.sort(labels)
+    assert.same({ "1.0.0", "^1.0.0", "~1.0.0" }, labels)
   end)
+
+  local prefix_cases = {
+    { description = "a caret", line = '"foo": "^"', col = 9, expected = { "^1.0.0" } },
+    { description = "a tilde", line = '"foo": "~"', col = 9, expected = { "~1.0.0" } },
+    { description = "a version without prefix", line = '"foo": "1"', col = 9, expected = { "1.0.0" } },
+  }
+  for _, case in ipairs(prefix_cases) do
+    it("lists versions matching " .. case.description, function()
+      local results = get_completions({ line = case.line, col = case.col, result = { code = 0, stdout = '["1.0.0"]' } })
+      local labels = vim.tbl_map(function(item)
+        return item.label
+      end, results[1].items)
+      assert.same(case.expected, labels)
+    end)
+  end
 end)

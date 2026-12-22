@@ -158,16 +158,17 @@ function source:get_completions(ctx, callback)
             complete_empty(callback)
             return
           end
+          local is_version_empty = not current_version or (current_version == "" and current_version_matcher == "")
           for _, version in ipairs(versions) do
             local version_ignored = ignore_version(version, current_version, self.opts)
             if not version_ignored then
-              if not current_version or current_version_matcher == "^" then
+              if is_version_empty or current_version_matcher == "^" then
                 table.insert(items, { label = "^" .. version, kind = kind })
               end
-              if not current_version or current_version_matcher == "~" then
+              if is_version_empty or current_version_matcher == "~" then
                 table.insert(items, { label = "~" .. version, kind = kind })
               end
-              if not current_version or current_version_matcher == "" then
+              if is_version_empty or current_version_matcher == "" then
                 table.insert(items, { label = version, kind = kind })
               end
             end
