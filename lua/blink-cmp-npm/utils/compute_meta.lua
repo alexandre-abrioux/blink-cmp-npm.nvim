@@ -7,7 +7,7 @@ local function compute_meta(line, ctx)
   local col = ctx.cursor[2]
   local name = line:match('%s*"([^"]*)"?')
   if name == nil then
-    return { line, nil, nil, nil, nil, nil, nil, nil, nil, nil }
+    return {}
   end
 
   local pos_start_name, pos_end_name = line:find(name, 1, true)
