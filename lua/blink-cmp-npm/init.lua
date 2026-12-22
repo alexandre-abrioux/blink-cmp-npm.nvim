@@ -36,6 +36,14 @@ function source:get_trigger_characters()
   return { '"' }
 end
 
+local function complete_empty(callback)
+  callback({
+    items = {},
+    is_incomplete_backward = true,
+    is_incomplete_forward = true,
+  })
+end
+
 function source:get_completions(ctx, callback)
   local is_in_dependencies_node = is_cursor_in_dependencies_node()
 
@@ -71,6 +79,7 @@ function source:get_completions(ctx, callback)
         nil,
         function(result)
           if result.code ~= 0 then
+            complete_empty(callback)
             return
           end
 
@@ -128,6 +137,7 @@ function source:get_completions(ctx, callback)
         nil,
         function(result)
           if result.code ~= 0 then
+            complete_empty(callback)
             return
           end
 
@@ -182,6 +192,7 @@ function source:get_completions(ctx, callback)
       nil,
       function(result)
         if result.code ~= 0 then
+          complete_empty(callback)
           return
         end
 
