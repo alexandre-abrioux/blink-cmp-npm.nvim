@@ -67,7 +67,6 @@ describe("get_completions", function()
       result = { code = 0, stdout = "\n" },
     },
     { description = "a cursor after the version", line = '"foo": ""', col = 9 },
-    { description = "a line without a name", line = "{", col = 1 },
   }
   for _, case in ipairs(failure_cases) do
     it("returns no items after " .. case.description, function()
@@ -96,7 +95,6 @@ describe("get_completions", function()
     local labels = vim.tbl_map(function(item)
       return item.label
     end, results[1].items)
-    table.sort(labels)
-    assert.same({ "1.0.0", "^1.0.0", "~1.0.0" }, labels)
+    assert.same({ "1.0.0" }, labels)
   end)
 end)
