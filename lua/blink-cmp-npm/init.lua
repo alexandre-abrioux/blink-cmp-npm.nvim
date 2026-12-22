@@ -1,4 +1,5 @@
 local compute_meta = require("blink-cmp-npm.utils.compute_meta")
+local decode_json = require("blink-cmp-npm.utils.decode_json")
 local extract_line = require("blink-cmp-npm.utils.extract_line")
 local generate_doc = require("blink-cmp-npm.utils.generate_doc")
 local ignore_version = require("blink-cmp-npm.utils.ignore_version")
@@ -36,10 +37,19 @@ function source:get_trigger_characters()
   return { '"' }
 end
 
+local function complete_empty(callback)
+  callback({
+    items = {},
+    is_incomplete_backward = true,
+    is_incomplete_forward = true,
+  })
+end
+
 function source:get_completions(ctx, callback)
   local is_in_dependencies_node = is_cursor_in_dependencies_node()
 
   if not is_in_dependencies_node then
+    complete_empty(callback)
     return function() end
   end
 
@@ -49,11 +59,13 @@ function source:get_completions(ctx, callback)
     unpack(meta)
 
   if not name then
+    complete_empty(callback)
     return function() end
   end
 
   local col = ctx.cursor[2]
   if pos_fourth_quote ~= nil and col >= pos_fourth_quote then
+    complete_empty(callback)
     return function() end
   end
 
@@ -71,12 +83,13 @@ function source:get_completions(ctx, callback)
         nil,
         function(result)
           if result.code ~= 0 then
+            complete_empty(callback)
             return
           end
 
-          local lines = vim.split(result.stdout, "\n")
-          local version = lines[1]
-          if not version then
+          local version = vim.trim(result.stdout or "")
+          if version == "" then
+            complete_empty(callback)
             return
           end
 
@@ -128,6 +141,7 @@ function source:get_completions(ctx, callback)
         nil,
         function(result)
           if result.code ~= 0 then
+            complete_empty(callback)
             return
           end
 
@@ -135,8 +149,15 @@ function source:get_completions(ctx, callback)
           local items = {}
 
           -- populate items
-          ---@type string[]
-          local versions = vim.json.decode(result.stdout)
+          local versions = decode_json(result.stdout)
+          if type(versions) == "string" then
+            -- npm returns a single string instead of a list when there is only one version
+            versions = { versions }
+          end
+          if type(versions) ~= "table" then
+            complete_empty(callback)
+            return
+          end
           for _, version in ipairs(versions) do
             local version_ignored = ignore_version(version, current_version, self.opts)
             if not version_ignored then
@@ -182,6 +203,7 @@ function source:get_completions(ctx, callback)
       nil,
       function(result)
         if result.code ~= 0 then
+          complete_empty(callback)
           return
         end
 
@@ -189,8 +211,12 @@ function source:get_completions(ctx, callback)
         local items = {}
 
         -- populate items
-        ---@type NpmPackage[]
-        local npm_items = vim.json.decode(result.stdout)
+        ---@type NpmPackage[]?
+        local npm_items = decode_json(result.stdout)
+        if type(npm_items) ~= "table" then
+          complete_empty(callback)
+          return
+        end
         for npm_item_key, npm_item in ipairs(npm_items) do
           table.insert(items, {
             kind = kind,
