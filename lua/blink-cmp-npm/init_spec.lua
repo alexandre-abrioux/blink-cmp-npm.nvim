@@ -67,6 +67,7 @@ describe("get_completions", function()
       result = { code = 0, stdout = "\n" },
     },
     { description = "a cursor after the version", line = '"foo": ""', col = 9 },
+    { description = "a line without a name", line = "  }", col = 2 },
   }
   for _, case in ipairs(failure_cases) do
     it("returns no items after " .. case.description, function()
